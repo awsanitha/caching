@@ -1,4 +1,4 @@
-﻿using Microsoft.Practices.Unity.InterceptionExtension;
+using Unity.Interception.PolicyInjection.Pipeline;
 using Sixeyed.Caching.Configuration;
 using Sixeyed.Caching.Containers.Interception.Cache;
 using Sixeyed.Caching.Extensions;
@@ -18,12 +18,6 @@ namespace Sixeyed.Caching
         /// <summary>
         /// Builds a full cache key using the provided format
         /// </summary>
-        /// <remarks>
-        /// Returns a hashed GUID of the input, so any size input will be a 16-character key
-        /// </remarks>
-        /// <param name="keyFormat"></param>
-        /// <param name="args"></param>
-        /// <returns></returns>
         public static string GetCacheKey(string keyFormat, params object[] args)
         {
             var cacheKey = keyFormat.FormatWith(args);
@@ -31,29 +25,16 @@ namespace Sixeyed.Caching
         }
 
         /// <summary>
-        /// Builds a full cache key in the format:
-        ///  ClassName_MethodName_argumentValue1_argumentValue2...._argumentValueN
+        /// Builds a full cache key from a method invocation
         /// </summary>
-        /// <remarks>
-        /// Returns a hashed GUID of the input, so any size input will be a 16-characetr key.
-        /// </remarks>
-        /// <param name="input"></param>
-        /// <returns></returns>
         public static string GetCacheKey(IMethodInvocation input)
         {
             return GetCacheKey(input, Serializer.GetCurrent(CacheConfiguration.Current.DefaultSerializationFormat));
         }
 
         /// <summary>
-        /// Builds a full cache key in the format:
-        ///  ClassName_MethodName_argumentValue1_argumentValue2...._argumentValueN
+        /// Builds a full cache key from a method invocation using the specified serializer
         /// </summary>
-        /// <remarks>
-        /// Returns a hashed GUID of the input, so any size input will be a 16-characetr key
-        /// </remarks>
-        /// <param name="input"></param>
-        /// <param name="serializer"></param>
-        /// <returns></returns>
         public static string GetCacheKey(IMethodInvocation input, ISerializer serializer)
         {
             var prefix = GetCacheKeyPrefix(input);
@@ -70,8 +51,6 @@ namespace Sixeyed.Caching
         /// <summary>
         /// Returns the prefix to be used in a full cache key
         /// </summary>
-        /// <param name="input"></param>
-        /// <returns></returns>
         public static string GetCacheKeyPrefix(IMethodInvocation input)
         {
             var provider = input.Target as ICacheKeyPrefixProvider;
@@ -82,9 +61,8 @@ namespace Sixeyed.Caching
 
         private static string HashCacheKey(string cacheKey)
         {
-            //hash the string as a GUID:
             byte[] hashBytes;
-            using (var provider = new MD5CryptoServiceProvider())
+            using (var provider = MD5.Create())
             {
                 var inputBytes = Encoding.Default.GetBytes(cacheKey);
                 hashBytes = provider.ComputeHash(inputBytes);

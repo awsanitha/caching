@@ -1,6 +1,5 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
 
 namespace Sixeyed.Caching.Instrumentation
 {
@@ -23,21 +22,33 @@ namespace Sixeyed.Caching.Instrumentation
             {
                 Name = "Cache Requests",
                 Description = "Total requests made to cache",
+#if WINDOWS
                 Type = PerformanceCounterType.NumberOfItems64,
+#else
+                Type = 65536, // PerformanceCounterType.NumberOfItems64 value
+#endif
                 Category = this
             };
             CacheHits = new PerformanceCounterMetadata()
             {
                 Name = "Cache Hits",
                 Description = "Total cache hits",
+#if WINDOWS
                 Type = PerformanceCounterType.NumberOfItems64,
+#else
+                Type = 65536,
+#endif
                 Category = this
             };
             CacheMisses = new PerformanceCounterMetadata()
             {
                 Name = "Cache Misses",
                 Description = "Total cache misses",
+#if WINDOWS
                 Type = PerformanceCounterType.NumberOfItems64,
+#else
+                Type = 65536,
+#endif
                 Category = this
             };
             Counters = new List<PerformanceCounterMetadata>() { CacheRequests, CacheHits, CacheMisses };

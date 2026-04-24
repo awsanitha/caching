@@ -5,7 +5,7 @@ using System.Reflection;
 using System.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
-using Microsoft.Practices.Unity.InterceptionExtension;
+using Unity.Interception.PolicyInjection.Pipeline;
 using Sixeyed.Caching.Containers.Interception.Cache;
 using Sixeyed.Caching;
 using Sixeyed.Caching.Tests.Stubs;

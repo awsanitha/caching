@@ -1,16 +1,16 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using Microsoft.WindowsAzure.Storage.Table;
+using System;
 using Sixeyed.Caching.Configuration;
 
 namespace Sixeyed.Caching.Caches.TableStorage
 {
-    public class CachedEntity : TableEntity
+    /// <summary>
+    /// Stub entity for Azure Table Storage cache - requires Azure.Data.Tables package for full implementation
+    /// </summary>
+    public class CachedEntity
     {
-        public string SerializedItem {get; set;}
-
+        public string PartitionKey { get; set; }
+        public string RowKey { get; set; }
+        public string SerializedItem { get; set; }
         public DateTime? ExpiresAt { get; set; }
 
         public CachedEntity() { }

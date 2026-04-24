@@ -1,59 +1,52 @@
-﻿using Microsoft.ApplicationServer.Caching;
 using Sixeyed.Caching.Configuration;
 using Sixeyed.Caching.Logging;
 using System;
 
 namespace Sixeyed.Caching.Caches
 {
+    /// <summary>
+    /// AppFabric cache implementation - not supported on .NET 8 (no compatible package available)
+    /// </summary>
     public class AppFabricCache : CacheBase
     {
-        private DataCacheFactory _factory;
-        private DataCache _cache;
-
         public override CacheType CacheType
         {
-            get {return CacheType.AppFabric; }
+            get { return CacheType.AppFabric; }
         }
 
         protected override void InitialiseInternal()
         {
-            if (_cache == null)
-            {
-                var cacheName = CacheConfiguration.Current.DefaultCacheName.Replace(".", "-");
-                Log.Debug("AppFabricCache.Initialise - initialising with cache name: {0}", cacheName);
-                _factory = new DataCacheFactory();
-                _cache = _factory.GetCache(cacheName);
-            }
+            throw new NotSupportedException("AppFabric cache is not supported on .NET 8. Microsoft.ApplicationServer.Caching has no compatible package.");
         }
 
         protected override void SetInternal(string key, object value)
         {
-            _cache.Put(key, value);
+            throw new NotSupportedException("AppFabric cache is not supported on .NET 8.");
         }
 
         protected override void SetInternal(string key, object value, DateTime expiresAt)
         {
-            SetInternal(key, value, new TimeSpan(expiresAt.Subtract(DateTime.Now).Ticks));
+            throw new NotSupportedException("AppFabric cache is not supported on .NET 8.");
         }
 
         protected override void SetInternal(string key, object value, TimeSpan validFor)
         {
-            _cache.Put(key, value, validFor);
+            throw new NotSupportedException("AppFabric cache is not supported on .NET 8.");
         }
 
         protected override object GetInternal(string key)
         {
-            return _cache.Get(key);
+            throw new NotSupportedException("AppFabric cache is not supported on .NET 8.");
         }
 
         protected override void RemoveInternal(string key)
         {
-            _cache.Remove(key);
+            throw new NotSupportedException("AppFabric cache is not supported on .NET 8.");
         }
 
         protected override bool ExistsInternal(string key)
         {
-            return GetInternal(key) != null;
+            throw new NotSupportedException("AppFabric cache is not supported on .NET 8.");
         }
     }
 }

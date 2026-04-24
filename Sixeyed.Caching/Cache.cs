@@ -1,4 +1,4 @@
-﻿using Sixeyed.Caching.Caches;
+using Sixeyed.Caching.Caches;
 using Sixeyed.Caching.Configuration;
 using Sixeyed.Caching.Containers;
 using Sixeyed.Caching.Logging;
@@ -33,50 +33,37 @@ namespace Sixeyed.Caching
 
         public static ICache Default
         {
-            get
-            {
-                return Get(CacheConfiguration.Current.DefaultCacheType);
-            }
+            get { return Get(CacheConfiguration.Current.DefaultCacheType); }
         }
 
         public static ICache Memory
         {
-            get
-            {
-                return Get(CacheType.Memory);
-            }
+            get { return Get(CacheType.Memory); }
         }
 
         public static ICache AppFabric
         {
-            get
-            {
-                return Get(CacheType.AppFabric);
-            }
+            get { return Get(CacheType.AppFabric); }
         }
 
         public static ICache AzureTableStorage
         {
-            get
-            {
-                return Get(CacheType.AzureTableStorage);
-            }
+            get { return Get(CacheType.AzureTableStorage); }
         }
 
         public static ICache Disk
         {
-            get
-            {
-                return Get(CacheType.Disk);
-            }
+            get { return Get(CacheType.Disk); }
         }
 
         public static ICache Memcached
         {
-            get
-            {
-                return Get(CacheType.Memcached);
-            }
+            get { return Get(CacheType.Memcached); }
+        }
+
+        public static ICache NCacheExpress
+        {
+            get { return Get(CacheType.NCacheExpress); }
         }
     }
 }

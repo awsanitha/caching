@@ -1,44 +1,33 @@
-﻿using Microsoft.Practices.Unity;
-using System;
-using System.Runtime.Remoting.Messaging;
+using System.Threading;
+using Unity.Lifetime;
 
 namespace Sixeyed.Caching.Containers
 {
     /// <summary>
     /// Lifetime manager which uses an object for the life of the current call context
     /// </summary>
-    /// <remarks>
-    /// Typically used for objects which are to be created and used within the scope
-    /// of a web request
-    /// </remarks>
-    public class PerCallContextLifeTimeManager : LifetimeManager
+    public class PerCallContextLifeTimeManager : SynchronizedLifetimeManager, ITypeLifetimeManager
     {
-        private readonly string _key = string.Format("PerCallContextLifeTimeManager_{0}", Guid.NewGuid());
+        private readonly AsyncLocal<object> _value = new AsyncLocal<object>();
 
-        /// <summary>
-        /// Gets the object from <see cref="CallContext"/>
-        /// </summary>
-        /// <returns></returns>
-        public override object GetValue()
+        protected override object SynchronizedGetValue(ILifetimeContainer container = null)
         {
-            return CallContext.GetData(_key);
+            return _value.Value;
         }
 
-        /// <summary>
-        /// Sets the object in <see cref="CallContext"/>
-        /// </summary>
-        /// <param name="newValue"></param>
-        public override void SetValue(object newValue)
+        protected override void SynchronizedSetValue(object newValue, ILifetimeContainer container = null)
         {
-            CallContext.SetData(_key, newValue);
+            _value.Value = newValue;
         }
 
-        /// <summary>
-        /// Removes the object from <see cref="CallContext"/>
-        /// </summary>
-        public override void RemoveValue()
+        public override void RemoveValue(ILifetimeContainer container = null)
         {
-            CallContext.FreeNamedDataSlot(_key);
+            _value.Value = null;
+        }
+
+        protected override LifetimeManager OnCreateLifetimeManager()
+        {
+            return new PerCallContextLifeTimeManager();
         }
     }
 }

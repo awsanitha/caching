@@ -1,4 +1,4 @@
-﻿using Microsoft.Practices.Unity.InterceptionExtension;
+using Unity.Interception.PolicyInjection.Pipeline;
 using Sixeyed.Caching.Configuration;
 using Sixeyed.Caching.Serialization;
 using System.Reflection;
@@ -14,28 +14,14 @@ namespace Sixeyed.Caching.Extensions
         /// <summary>
         /// Returns the name and parameters of the invocation as a formatted string
         /// </summary>
-        /// <remarks>
-        /// Use to retrieve a readable string for logging, with parameter names included
-        /// and values separated by commas
-        /// </remarks>
-        /// <param name="invocation"></param>
-        /// <returns></returns>
         public static string ToTraceString(this IMethodInvocation invocation)
         {
             return ToTraceString(invocation, Serializer.GetCurrent(CacheConfiguration.Current.DefaultSerializationFormat), null, true, ": ", ", ");
         }
 
         /// <summary>
-        /// Returns the name and parameters of the invocation as a formatted string
+        /// Returns the name and parameters of the invocation as a formatted string for use as a cache key
         /// </summary>
-        /// <remarks>
-        /// Use to retrieve a code usable for key values, with parameter names omitted
-        /// and values separated by underscores
-        /// </remarks>
-        /// <param name="invocation"></param>
-        /// <param name="argumentSerializer"></param>
-        /// <param name="prefix"></param>
-        /// <returns></returns>
         public static string ToTraceString(this IMethodInvocation invocation, ISerializer argumentSerializer, string prefix = null)
         {
             return ToTraceString(invocation, argumentSerializer, prefix, false, "", "_");
@@ -44,13 +30,6 @@ namespace Sixeyed.Caching.Extensions
         /// <summary>
         /// Returns the name and parameters of the invocation as a formatted string
         /// </summary>
-        /// <param name="invocation"></param>
-        /// <param name="argumentSerializer"></param>
-        /// <param name="prefix"></param>
-        /// <param name="includeParameterNames">Whether the output includes parameter names</param>
-        /// <param name="separator">Separator between parameters</param>
-        /// <param name="valueSeparator">Separator between parameter names and values</param>
-        /// <returns></returns>
         public static string ToTraceString(this IMethodInvocation invocation, ISerializer argumentSerializer, string prefix, 
                                             bool includeParameterNames, string separator, string valueSeparator)
         {
@@ -65,15 +44,8 @@ namespace Sixeyed.Caching.Extensions
         }
 
         /// <summary>
-        /// Builds a method call prefix in the format:
-        ///  ClassName_MethodName
+        /// Builds a method call prefix in the format: ClassName_MethodName
         /// </summary>
-        /// <remarks>
-        /// Expected to be used in conjunction with <see cref="VirtualMethodInterceptor"/>, so
-        /// the name of the base class is used, not the supplied proxy class
-        /// </remarks>
-        /// <param name="input"></param>
-        /// <returns></returns>
         public static string GetMethodCallPrefix(this IMethodInvocation input)
         {
             return string.Format("{0}.{1} ", input.Target.GetType().BaseType.Name, input.MethodBase.Name);

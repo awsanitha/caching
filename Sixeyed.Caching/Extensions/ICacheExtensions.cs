@@ -1,5 +1,3 @@
-﻿using Sixeyed.Caching.Caching;
-
 namespace Sixeyed.Caching.Extensions
 {
     /// <summary>
@@ -9,7 +7,7 @@ namespace Sixeyed.Caching.Extensions
     {
         public static T Get<T>(this ICache cache, string key) where T : class
         {
-            return cache.Get(key) as T;
+            return cache.Get(typeof(T), key) as T;
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 
 namespace Sixeyed.Caching.Instrumentation
 {
@@ -10,7 +10,12 @@ namespace Sixeyed.Caching.Instrumentation
         public PerformanceCounterCategoryMetadata Category { get; set; }
         public string Name { get; set; }
         public string Description { get; set; }
+
+#if WINDOWS
         public PerformanceCounterType Type { get; set; }
+#else
+        public int Type { get; set; }
+#endif
 
         public string FullName
         {

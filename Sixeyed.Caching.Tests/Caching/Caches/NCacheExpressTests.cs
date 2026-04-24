@@ -2,7 +2,7 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Sixeyed.Caching.Extensions;
 using System.Threading;
-using Sixeyed.Caching.Caching;
+using Sixeyed.Caching;
 using Sixeyed.Caching.Tests.Stubs;
 
 namespace Sixeyed.Caching.Tests.Caching
@@ -44,10 +44,10 @@ namespace Sixeyed.Caching.Tests.Caching
             Cache.NCacheExpress.Set(key, value, lifespan);
             Assert.IsTrue(Cache.NCacheExpress.Exists(key));
             Thread.Sleep(200);
-            var retrieved = Cache.NCacheExpress.Get(key);
+            var retrieved = Cache.NCacheExpress.Get<object>(key);
             Assert.IsNotNull(retrieved);
             Thread.Sleep(200);
-            retrieved = Cache.NCacheExpress.Get(key);
+            retrieved = Cache.NCacheExpress.Get<object>(key);
             Assert.IsNotNull(retrieved);
             Thread.Sleep(2000);
             Assert.IsFalse(Cache.NCacheExpress.Exists(key));

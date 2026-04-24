@@ -1,4 +1,4 @@
-﻿using Sixeyed.Caching.Extensions;
+using Sixeyed.Caching.Extensions;
 using Sixeyed.Caching.Logging;
 using System;
 using System.Collections.Generic;
@@ -12,6 +12,7 @@ namespace Sixeyed.Caching.Instrumentation
     /// </summary>
     public static class PerformanceCounter
     {
+#if WINDOWS
         private static Dictionary<string, diag.PerformanceCounter> _Counters = new Dictionary<string, diag.PerformanceCounter>();
 
         private static void EnsureCounter(PerformanceCounterMetadata counter)
@@ -32,13 +33,14 @@ namespace Sixeyed.Caching.Instrumentation
                 }
             }
         }
+#endif
 
         /// <summary>
-        /// Increment the count of a "number of itesm" performance counter
+        /// Increment the count of a performance counter
         /// </summary>
-        /// <param name="counter"></param>
         public static void IncrementCount(PerformanceCounterMetadata counter)
         {
+#if WINDOWS
             EnsureCounter(counter);
             if (counter.Type == PerformanceCounterType.NumberOfItems64)
             {
@@ -54,6 +56,7 @@ namespace Sixeyed.Caching.Instrumentation
                     }
                 }
             }
+#endif
         }
 
         /// <summary>
@@ -61,6 +64,7 @@ namespace Sixeyed.Caching.Instrumentation
         /// </summary>
         public static void CreateCounters(PerformanceCounterCategoryMetadata category)
         {
+#if WINDOWS
             try
             {
                 if (!PerformanceCounterCategory.Exists(category.Name))
@@ -82,6 +86,7 @@ namespace Sixeyed.Caching.Instrumentation
             {
                 Log.Warn("Instrumentation.CreateCounters failed, performance counters may not be initialised. Error: {0}", ex.FullMessage());
             }
+#endif
         }
     }
 }
