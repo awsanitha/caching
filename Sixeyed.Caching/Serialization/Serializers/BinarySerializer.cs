@@ -1,12 +1,17 @@
-﻿using System;
+using System;
 using System.IO;
-using System.Runtime.Serialization.Formatters.Binary;
+using System.Runtime.Serialization;
+using System.Text;
 
 namespace Sixeyed.Caching.Serialization.Serializers
 {
     /// <summary>
-    /// Binary implementaion of <see cref="ISerializer"/>
+    /// Binary implementation of <see cref="ISerializer"/> using DataContractSerializer
     /// </summary>
+    /// <remarks>
+    /// BinaryFormatter is not supported in .NET 8. This implementation uses DataContractSerializer
+    /// to serialize to/from a byte array via UTF-8 XML encoding.
+    /// </remarks>
     public class BinarySerializer : ISerializer
     {
         public SerializationFormat Format
@@ -16,26 +21,26 @@ namespace Sixeyed.Caching.Serialization.Serializers
 
         public object Deserialize(Type type, object serializedValue)
         {
-            object deserialized;
-            var formatter = new BinaryFormatter();
-            using (var stream = new MemoryStream(serializedValue as byte[]))
+            if (serializedValue == null) return null;
+            byte[] bytes = serializedValue as byte[];
+            if (bytes == null) return null;
+            var xml = Encoding.UTF8.GetString(bytes);
+            using (var stream = new MemoryStream(bytes))
             {
-                 deserialized = formatter.Deserialize(stream);
+                var serializer = new DataContractSerializer(type);
+                return serializer.ReadObject(stream);
             }
-            return deserialized;
         }
 
         public object Serialize(object value)
         {
-            byte[] serialized;
-            var formatter = new BinaryFormatter();
+            if (value == null) return null;
             using (var stream = new MemoryStream())
             {
-                formatter.Serialize(stream, value);
-                stream.Flush();
-                serialized = stream.ToArray();
+                var serializer = new DataContractSerializer(value.GetType());
+                serializer.WriteObject(stream, value);
+                return stream.ToArray();
             }
-            return serialized;
         }
     }
 }

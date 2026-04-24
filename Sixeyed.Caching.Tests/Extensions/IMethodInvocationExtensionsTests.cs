@@ -1,5 +1,5 @@
 ﻿using System;
-using Microsoft.Practices.Unity.InterceptionExtension;
+using Unity.Interception.PolicyInjection.Pipeline;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 using Sixeyed.Caching.Extensions;

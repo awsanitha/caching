@@ -1,4 +1,4 @@
-﻿
+
 namespace Sixeyed.Caching
 {
     public enum CacheType
@@ -16,6 +16,8 @@ namespace Sixeyed.Caching
 
         AzureTableStorage,
 
-        Disk
+        Disk,
+
+        NCacheExpress
     }
 }

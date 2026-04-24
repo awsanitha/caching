@@ -1,9 +1,9 @@
-﻿using Microsoft.Practices.Unity.InterceptionExtension;
 using Sixeyed.Caching.Configuration;
 using Sixeyed.Caching.Instrumentation;
 using Sixeyed.Caching.Instrumentation.PerformanceCounters;
 using Sixeyed.Caching.Serialization;
 using System.Reflection;
+using Unity.Interception.PolicyInjection.Pipeline;
 
 namespace Sixeyed.Caching.Containers.Interception.Cache
 {
@@ -20,25 +20,19 @@ namespace Sixeyed.Caching.Containers.Interception.Cache
         /// <summary>
         /// Returns previously cached response or invokes method and caches response
         /// </summary>
-        /// <param name="input"></param>
-        /// <param name="getNext"></param>
-        /// <returns></returns>
         public IMethodReturn Invoke(IMethodInvocation input, GetNextHandlerDelegate getNext)
         {            
-            //if caching is disabled, leave:
             if (!CacheConfiguration.Current.Enabled)
             {
                 return Proceed(input, getNext);
             }
 
-            //get the cache settings from the attribute & config:
             var cacheAttribute = GetCacheSettings(input);
             if (cacheAttribute.Disabled)
             {
                 return Proceed(input, getNext);
             }
 
-            //if there's no cache provider, leave:
             var cache = Caching.Cache.Get(cacheAttribute.CacheType);
             var serializer = Serializer.GetCurrent(cacheAttribute.SerializationFormat);
             if (cache == null || cache.CacheType == CacheType.Null || serializer == null)
@@ -53,9 +47,7 @@ namespace Sixeyed.Caching.Containers.Interception.Cache
             if (cachedValue == null)
             {
                 InstrumentCacheMiss(targetCategory, input);
-                //call the intended method to set the return value
                 var methodReturn = Proceed(input, getNext);
-                //only cache if we have a real return value & no exception:
                 if (methodReturn != null && methodReturn.ReturnValue != null && methodReturn.Exception == null)
                 {
                     var lifespan = cacheAttribute.Lifespan;
@@ -77,7 +69,7 @@ namespace Sixeyed.Caching.Containers.Interception.Cache
             return input.CreateMethodReturn(cachedValue);
         }
 
-        private void InstrumentCacheHit(PerformanceCounterCategoryMetadata targetCategory,IMethodInvocation input)
+        private void InstrumentCacheHit(PerformanceCounterCategoryMetadata targetCategory, IMethodInvocation input)
         {
             if (CacheConfiguration.Current.PerformanceCounters.InstrumentCacheTotalCounts)
             {
@@ -123,7 +115,6 @@ namespace Sixeyed.Caching.Containers.Interception.Cache
 
         private static CacheAttribute GetCacheSettings(IMethodInvocation input)
         {
-            //get the cache attribute & check if overridden in config:
             var attributes = input.MethodBase.GetCustomAttributes(typeof(CacheAttribute), false);            
             var cacheAttribute = (CacheAttribute)attributes[0];
             var cacheKeyPrefix = CacheKeyBuilder.GetCacheKeyPrefix(input);

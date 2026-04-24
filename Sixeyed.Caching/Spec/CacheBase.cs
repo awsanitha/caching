@@ -1,17 +1,16 @@
-﻿using Sixeyed.Caching.Caches;
+using Sixeyed.Caching.Caches;
 using Sixeyed.Caching.Configuration;
 using Sixeyed.Caching.Cryptography;
 using Sixeyed.Caching.Logging;
 using Sixeyed.Caching.Serialization;
 using System;
-using System.Web.Caching;
 
 namespace Sixeyed.Caching
 {
     /// <summary>
-    /// Base class for <see cref="ICache"/> implementations, also implements <see cref="OutputCacheProvider"/>
+    /// Base class for <see cref="ICache"/> implementations
     /// </summary>
-    public abstract class CacheBase : OutputCacheProvider, ICache
+    public abstract class CacheBase : ICache
     {
         private static NullCache _nullCache = new NullCache();
         private CacheBase _current;
@@ -45,7 +44,7 @@ namespace Sixeyed.Caching
 
         protected virtual bool ItemsNeedSerializing 
         {
-            get { return false; ; }
+            get { return false; }
         }
 
         public void Initialise()
@@ -74,7 +73,7 @@ namespace Sixeyed.Caching
             }
         }
 
-        void ICache.Set(string key, object value, DateTime expiresAt, SerializationFormat serializationFormat = SerializationFormat.Null)
+        public void Set(string key, object value, DateTime expiresAt, SerializationFormat serializationFormat = SerializationFormat.Null)
         {
             try
             {
@@ -119,7 +118,7 @@ namespace Sixeyed.Caching
             return PostProcess(type, item, serializationFormat);
         }
 
-        public override void Remove(string key)
+        public void Remove(string key)
         {
             try
             {
@@ -177,8 +176,6 @@ namespace Sixeyed.Caching
         private ISerializer GetSerializer(SerializationFormat requestedFormat, bool doEncryption)
         {
             var serializer = Serializer.GetCurrent(SerializationFormat.None);
-            //if we're encrypting, we need to use a known serializer; 
-            //otherwise use requested or configured setting
             if (doEncryption)
             {
                 serializer = Serializer.Json;
@@ -193,51 +190,5 @@ namespace Sixeyed.Caching
             }
             return serializer;
         }
-
-        #region OutputCacheProvider implementation
-
-        public override object Add(string key, object entry, DateTime utcExpiry)
-        {
-            Set(key, entry, utcExpiry);
-            return entry;
-        }
-
-        public override void Set(string key, object value, DateTime expiresAt)
-        {
-            try
-            {
-                var itemBytes = Serializer.Binary.Serialize(value) as byte[];
-                var item = new CacheItem() { ItemBytes = itemBytes };
-                var serializedItem = Serializer.Json.Serialize(item);
-                var cacheKey = CacheKeyBuilder.GetCacheKey(key);
-                Current.SetInternal(cacheKey, serializedItem, expiresAt);
-            }
-            catch (Exception ex)
-            {
-                Log.Warn("CacheBase.Set - failed, item not cached. Message: {0}", ex.Message);
-            }
-        }
-
-        public override object Get(string key)
-        {
-            var cacheKey = CacheKeyBuilder.GetCacheKey(key);
-            object item = null;
-            try
-            {
-                var serializedItem = Current.GetInternal(cacheKey);
-                if (serializedItem != null)
-                {
-                    var cacheItem = Serializer.Json.Deserialize(typeof(CacheItem), serializedItem) as CacheItem;
-                    item = Serializer.Binary.Deserialize(null, cacheItem.ItemBytes);
-                }
-            }
-            catch (Exception ex)
-            {
-                Log.Warn("CacheBase.Get - failed, item not cached. Message: {0}", ex.Message);
-            }
-            return item;
-        }
-
-        #endregion
     }
 }

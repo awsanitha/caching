@@ -1,14 +1,12 @@
-﻿using Enyim.Caching;
-using Enyim.Caching.Memcached;
-using Sixeyed.Caching.Logging;
 using System;
 
 namespace Sixeyed.Caching.Caches
 {
+    /// <summary>
+    /// Memcached cache implementation - stub for .NET 8 migration
+    /// </summary>
     public class MemcachedCache : CacheBase
     {
-        private MemcachedClient _cache;
-
         public override CacheType CacheType
         {
             get { return CacheType.Memcached; }
@@ -16,44 +14,37 @@ namespace Sixeyed.Caching.Caches
 
         protected override void InitialiseInternal()
         {
-            if (_cache == null)
-            {
-                Log.Debug("MemcachedCache.Initialise - initialising");
-                _cache = new MemcachedClient();
-            }
+            throw new NotSupportedException("Memcached cache requires EnyimMemcachedCore package. Please add the package reference and update this implementation.");
         }
 
         protected override void SetInternal(string key, object value)
         {
-            _cache.Store(StoreMode.Set, key, value);
+            throw new NotSupportedException("Memcached cache is not configured.");
         }
 
         protected override void SetInternal(string key, object value, DateTime expiresAt)
         {
-            _cache.Store(StoreMode.Set, key, value, expiresAt);
+            throw new NotSupportedException("Memcached cache is not configured.");
         }
 
         protected override void SetInternal(string key, object value, TimeSpan validFor)
         {
-            _cache.Store(StoreMode.Set, key, value, validFor);
+            throw new NotSupportedException("Memcached cache is not configured.");
         }
 
         protected override object GetInternal(string key)
         {
-            return _cache.Get(key);
+            throw new NotSupportedException("Memcached cache is not configured.");
         }
 
         protected override void RemoveInternal(string key)
         {
-            if (Exists(key))
-            {
-                _cache.Remove(key);
-            }
+            throw new NotSupportedException("Memcached cache is not configured.");
         }
 
         protected override bool ExistsInternal(string key)
         {
-            return GetInternal(key) != null;
+            throw new NotSupportedException("Memcached cache is not configured.");
         }
     }
 }

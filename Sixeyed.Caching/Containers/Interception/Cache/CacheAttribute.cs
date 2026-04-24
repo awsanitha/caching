@@ -1,18 +1,15 @@
-﻿using System;
+using System;
 using Sixeyed.Caching;
-using Microsoft.Practices.Unity;
-using Microsoft.Practices.Unity.InterceptionExtension;
 using Sixeyed.Caching.Serialization;
+using Unity;
+using Unity.Interception.PolicyInjection.Pipeline;
+using Unity.Interception.PolicyInjection.Policies;
 
 namespace Sixeyed.Caching.Containers.Interception.Cache
 {
     /// <summary>
     /// Interception attribute for methods where responses are cached
     /// </summary>
-    /// <remarks>
-    /// Settings applied using <see cref="CacheAttribute"/> can be overridden at run-time
-    /// by using the <see cref="CacheConfiguration"/> settings
-    /// </remarks>
     [AttributeUsage(AttributeTargets.Method)]
     public sealed class CacheAttribute : HandlerAttribute
     {
@@ -25,7 +22,7 @@ namespace Sixeyed.Caching.Containers.Interception.Cache
         }
 
         /// <summary>
-        /// Whether caching is enabled
+        /// Whether caching is disabled
         /// </summary>
         public bool Disabled { get; set; }
 
@@ -62,11 +59,9 @@ namespace Sixeyed.Caching.Containers.Interception.Cache
         /// <summary>
         /// Creates a <see cref="CacheCallHandler"/> to intercept invocations
         /// </summary>
-        /// <param name="container"></param>
-        /// <returns></returns>
         public override ICallHandler CreateHandler(IUnityContainer container)
         {
-            var handler = new CacheCallHandler {Order = Order};
+            var handler = new CacheCallHandler { Order = Order };
             return handler;
         }
     }
